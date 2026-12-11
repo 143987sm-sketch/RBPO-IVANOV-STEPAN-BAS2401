@@ -1,35 +1,33 @@
-## RBPO 2026 — задания 1–2, вариант 27
+## Тема
+Редакция новостного издания (вариант 27).
 
-Тема: **Редакция новостного издания**.
+## Основные сущности
+- `User` — пользователь
+- `EditorialSection` — рубрика (уникальна по названию)
+- `Article` — статья
+- `EditorialReview` — редакторская проверка (уникальна для пары (article, reviewer))
+- `EditionIssue` — выпуск издания
 
-### Запуск
+## Возможности сервиса
+- `POST/GET/PUT/DELETE`
+  - `/api/users`
+  - `/api/editorial-sections`
+  - `/api/articles`
+  - `/api/editorial-reviews`
+  - `/api/edition-issues`
 
-```bash
-cd RBPOLAB
-mvn clean test
-mvn spring-boot:run
-```
+### Бизнес-операции (Задание 3)
+- `POST /api/articles/{id}/submit-for-review` — отправить статью на проверку.
+- `POST /api/editorial-reviews/{id}/apply-decision` — применить решение проверки к статье.
+- `POST /api/editorial-reviews/set` — установить проверку (create или update) для пары (article, reviewer).
+- `POST /api/articles/{id}/publish` — публикация одобренной статьи (рубрика должна быть открыта).
+- `POST /api/edition-issues/{id}/assign-article` — добавить статью в выпуск (тело: `{"articleId": 1}`).
+- `POST /api/edition-issues/{id}/publish` — выпустить номер.
 
-Сервис: `http://localhost:8080`
+## Postman
+Коллекция запросов:
+- `postman/RBPOLAB.postman_collection.json`
 
-### Задание 1
-
-- Spring Boot 3.5.5, Maven, JDK 21
-- `application.yml` в `src/main/resources` и `src/test/resources` (`spring.application.name` — номер студенческого билета, замените `24001234567` на свой)
-- GET `/api/info/greeting` → `привет это первое задание`
-- GET `/api/info/numbers` → JSON-массив из 3 случайных целых (1–99)
-- Testcontainers (test scope, без Docker в тестах)
-
-### Задание 2 (вариант 27)
-
-| Ресурс | Путь |
-|--------|------|
-| Пользователь | `/api/users` |
-| Рубрика | `/api/editorial-sections` |
-| Статья | `/api/articles` |
-| Редакторская проверка | `/api/editorial-reviews` |
-| Выпуск издания | `/api/edition-issues` |
-
-CRUD: GET list/id, POST (201), PATCH (200), DELETE (204). Любой PUT возвращает статический HTML.
-
-Хранилище — in-memory (задание 3 добавит БД).
+## Пользователь БД (Задание 3 — разные привилегии)
+- **postgres** — администратор: создаёт пользователя и выдаёт права 
+- **news_service** — учётная запись приложения: без прав администратора.

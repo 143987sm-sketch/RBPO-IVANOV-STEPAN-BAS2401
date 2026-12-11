@@ -1,93 +1,138 @@
 package com.example.service;
 
-import com.example.annotation.Cumponent;
-import com.example.facade.EditorialReviewCreateRequest;
-import com.example.facade.EditorialReviewFacade;
-import com.example.facade.EditorialReviewNotesFacade;
-import com.example.factory.EditorialReviewFactory;
+import com.example.model.Article;
+import com.example.model.Article.Status;
 import com.example.model.EditorialReview;
-import com.example.repository.ArticleRepository;
-import com.example.repository.EditorialReviewRepository;
+import com.example.model.EditorialReview.Decision;
+import com.example.model.User;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
-import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-@Cumponent
 @Service
 public class EditorialReviewService {
 
-    private final EditorialReviewRepository reviewRepository;
-    private final EditorialReviewFactory reviewFactory;
-    private final ArticleRepository articleRepository;
-    private final Clock clock;
+    @PersistenceContext
+    private EntityManager em;
 
-    public EditorialReviewService(
-            EditorialReviewRepository reviewRepository,
-            EditorialReviewFactory reviewFactory,
-            ArticleRepository articleRepository,
-            Clock clock
-    ) {
-        this.reviewRepository = reviewRepository;
-        this.reviewFactory = reviewFactory;
-        this.articleRepository = articleRepository;
-        this.clock = clock;
-    }
-
-    public EditorialReview create(EditorialReviewCreateRequest request) {
-        if (!articleRepository.existsById(request.review().articleId())) {
-            throw new IllegalArgumentException("article not found: " + request.review().articleId());
-        }
-        Instant reviewedAt = clock.instant();
-        EditorialReview draft = reviewFactory.create(0L, request.review(), request.notes(), reviewedAt);
-        return reviewRepository.insert(draft);
-    }
-
-    public List<EditorialReview> findAll() {
-        return reviewRepository.findAll();
-    }
-
-    public Optional<EditorialReview> findById(Long id) {
-        return reviewRepository.findById(id);
-    }
-
-    public Optional<EditorialReview> updateDecision(Long id, EditorialReviewFacade facade) {
-        if (!articleRepository.existsById(facade.articleId())) {
-            throw new IllegalArgumentException("article not found: " + facade.articleId());
-        }
-        return reviewRepository.findById(id).map(review -> {
-            review.setArticleId(facade.articleId());
-            review.setDecision(facade.decision());
-            review.setReviewedAt(clock.instant());
-            return review;
-        });
-    }
-
-    public Optional<EditorialReview> updateNotes(Long id, EditorialReviewNotesFacade notes) {
-        return reviewRepository.findById(id).map(review -> {
-            review.setRemarks(notes.remarks());
-            review.setReviewedAt(clock.instant());
-            return review;
-        });
-    }
-
-    public boolean delete(Long id) {
-        return reviewRepository.deleteById(id);
-    }
-
-    public Optional<EditorialReview> patch(Long id, com.example.facade.EditorialReviewPatchRequest request) {
-        Optional<EditorialReview> review = reviewRepository.findById(id);
-        if (review.isEmpty()) {
-            return Optional.empty();
-        }
-        if (request.review() != null) {
-            review = updateDecision(id, request.review());
-        }
-        if (request.notes() != null) {
-            review = updateNotes(id, request.notes());
-        }
+    @Transactional
+    public EditorialReview create(Decision decision, String remarks, Article article, User reviewer) {
+        EditorialReview review = new EditorialReview();
+        review.setDecision(decision);
+        review.setRemarks(remarks);
+        review.setArticle(article);
+        review.setReviewer(reviewer);
+        review.setReviewedAt(Instant.now());
+        em.persist(review);
         return review;
+    }
+
+    public List<EditorialReview> getAll() {
+        return em.createQuery(
+                        "select distinct r from EditorialReview r "
+                                + "join fetch r.article "
+                                + "join fetch r.reviewer",
+                        EditorialReview.class
+                )
+                .getResultList();
+    }
+
+    public Optional<EditorialReview> getById(Long id) {
+        List<EditorialReview> list = em.createQuery(
+                        "select distinct r from EditorialReview r "
+                                + "join fetch r.article "
+                                + "join fetch r.reviewer "
+                                + "where r.id = :id",
+                        EditorialReview.class
+                )
+                .setParameter("id", id)
+                .setMaxResults(1)
+                .getResultList();
+        return list.isEmpty() ? Optional.empty() : Optional.of(list.getFirst());
+    }
+
+    public boolean existsForArticleAndReviewer(Long articleId, Long reviewerId) {
+        Long count = em.createQuery(
+                        "select count(r) from EditorialReview r where r.article.id = :articleId and r.reviewer.id = :reviewerId",
+                        Long.class
+                )
+                .setParameter("articleId", articleId)
+                .setParameter("reviewerId", reviewerId)
+                .getSingleResult();
+        return count != null && count > 0;
+    }
+
+    @Transactional
+    public EditorialReview setForArticleAndReviewer(
+            Decision decision,
+            String remarks,
+            Article article,
+            User reviewer
+    ) {
+        List<EditorialReview> existing = em.createQuery(
+                        "select r from EditorialReview r where r.article.id = :articleId and r.reviewer.id = :reviewerId",
+                        EditorialReview.class
+                )
+                .setParameter("articleId", article.getId())
+                .setParameter("reviewerId", reviewer.getId())
+                .setMaxResults(1)
+                .getResultList();
+
+        if (existing.isEmpty()) {
+            return create(decision, remarks, article, reviewer);
+        }
+        EditorialReview review = existing.getFirst();
+        review.setDecision(decision);
+        review.setRemarks(remarks);
+        review.setReviewedAt(Instant.now());
+        return review;
+    }
+
+    @Transactional
+    public EditorialReview update(Long id, Decision decision, String remarks, Article article, User reviewer) {
+        EditorialReview existing = em.find(EditorialReview.class, id);
+        if (existing == null) {
+            return null;
+        }
+        existing.setDecision(decision);
+        existing.setRemarks(remarks);
+        existing.setArticle(article);
+        existing.setReviewer(reviewer);
+        existing.setReviewedAt(Instant.now());
+        return existing;
+    }
+
+    @Transactional
+    public boolean delete(Long id) {
+        EditorialReview existing = em.find(EditorialReview.class, id);
+        if (existing == null) {
+            return false;
+        }
+        em.remove(existing);
+        return true;
+    }
+
+    @Transactional
+    public Article applyDecision(Long reviewId) {
+        EditorialReview review = em.find(EditorialReview.class, reviewId);
+        if (review == null) {
+            return null;
+        }
+        Article article = review.getArticle();
+        if (article.getStatus() != Status.IN_REVIEW) {
+            throw new IllegalStateException("article must be in review to apply editorial decision");
+        }
+        Status nextStatus = switch (review.getDecision()) {
+            case APPROVED -> Status.APPROVED;
+            case REJECTED -> Status.REJECTED;
+            case NEEDS_REVISION -> Status.DRAFT;
+        };
+        article.setStatus(nextStatus);
+        return article;
     }
 }

@@ -1,76 +1,129 @@
 package com.example.model;
 
-public final class Article {
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
-    private Long id;
-    private Long sectionId;
-    private Long authorId;
-    private String title;
-    private String text;
-    private ArticleStatus status;
+import java.util.ArrayList;
+import java.util.List;
 
-    private Article() {
+@Entity
+@Table(name = "articles")
+public class Article {
+
+    public enum Status {
+        DRAFT,
+        IN_REVIEW,
+        APPROVED,
+        REJECTED,
+        PUBLISHED
     }
 
-    public static Article newInstance(
-            Long id,
-            Long sectionId,
-            Long authorId,
-            String title,
-            String text,
-            ArticleStatus status
-    ) {
-        Article article = new Article();
-        article.id = id;
-        article.sectionId = sectionId;
-        article.authorId = authorId;
-        article.title = title;
-        article.text = text;
-        article.status = status;
-        return article;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+
+    private String text;
+
+    @Enumerated(EnumType.STRING)
+    private Status status = Status.DRAFT;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "author_id", nullable = false)
+    @JsonIgnore
+    private User author;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "section_id", nullable = false)
+    @JsonIgnore
+    private EditorialSection section;
+
+    @OneToMany(mappedBy = "article", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<EditorialReview> reviews = new ArrayList<>();
+
+    @Transient
+    @JsonProperty
+    public Long getAuthorId() {
+        return author == null ? null : author.getId();
+    }
+
+    @Transient
+    @JsonProperty
+    public Long getSectionId() {
+        return section == null ? null : section.getId();
     }
 
     public Long getId() {
         return id;
     }
 
-    public Long getSectionId() {
-        return sectionId;
-    }
-
-    public Long getAuthorId() {
-        return authorId;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getTitle() {
         return title;
     }
 
-    public String getText() {
-        return text;
-    }
-
-    public ArticleStatus getStatus() {
-        return status;
-    }
-
-    public void setSectionId(Long sectionId) {
-        this.sectionId = sectionId;
-    }
-
-    public void setAuthorId(Long authorId) {
-        this.authorId = authorId;
-    }
-
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getText() {
+        return text;
     }
 
     public void setText(String text) {
         this.text = text;
     }
 
-    public void setStatus(ArticleStatus status) {
+    public Status getStatus() {
+        return status;
+    }
+
+    public void setStatus(Status status) {
         this.status = status;
+    }
+
+    @JsonIgnore
+    public User getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(User author) {
+        this.author = author;
+    }
+
+    @JsonIgnore
+    public EditorialSection getSection() {
+        return section;
+    }
+
+    public void setSection(EditorialSection section) {
+        this.section = section;
+    }
+
+    @JsonIgnore
+    public List<EditorialReview> getReviews() {
+        return reviews;
+    }
+
+    public void setReviews(List<EditorialReview> reviews) {
+        this.reviews = reviews;
     }
 }

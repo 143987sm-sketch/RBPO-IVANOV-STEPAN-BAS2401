@@ -1,92 +1,120 @@
 package com.example.service;
 
-import com.example.annotation.Cumponent;
-import com.example.facade.EditionIssueArticlesFacade;
-import com.example.facade.EditionIssueCreateRequest;
-import com.example.facade.EditionIssueScheduleFacade;
-import com.example.factory.EditionIssueFactory;
+import com.example.model.Article;
 import com.example.model.EditionIssue;
-import com.example.model.EditionIssueStatus;
-import com.example.repository.ArticleRepository;
-import com.example.repository.EditionIssueRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-@Cumponent
 @Service
 public class EditionIssueService {
 
-    private final EditionIssueRepository issueRepository;
-    private final EditionIssueFactory issueFactory;
-    private final ArticleRepository articleRepository;
+    @PersistenceContext
+    private EntityManager em;
 
-    public EditionIssueService(
-            EditionIssueRepository issueRepository,
-            EditionIssueFactory issueFactory,
-            ArticleRepository articleRepository
-    ) {
-        this.issueRepository = issueRepository;
-        this.issueFactory = issueFactory;
-        this.articleRepository = articleRepository;
+    @Transactional
+    public EditionIssue create(LocalDate issueDate, List<Article> articles) {
+        EditionIssue issue = new EditionIssue();
+        issue.setIssueDate(issueDate);
+        issue.setStatus(EditionIssue.Status.PLANNED);
+        issue.setArticles(articles == null ? new ArrayList<>() : new ArrayList<>(articles));
+        em.persist(issue);
+        return issue;
     }
 
-    public EditionIssue create(EditionIssueCreateRequest request) {
-        validateArticles(request.articles());
-        EditionIssue draft = issueFactory.create(0L, request.schedule(), request.articles());
-        return issueRepository.insert(draft);
+    public List<EditionIssue> getAll() {
+        return em.createQuery("select i from EditionIssue i", EditionIssue.class).getResultList();
     }
 
-    public List<EditionIssue> findAll() {
-        return issueRepository.findAll();
+    public Optional<EditionIssue> getById(Long id) {
+        List<EditionIssue> list = em.createQuery(
+                        "select distinct i from EditionIssue i "
+                                + "left join fetch i.articles "
+                                + "where i.id = :id",
+                        EditionIssue.class
+                )
+                .setParameter("id", id)
+                .setMaxResults(1)
+                .getResultList();
+        return list.isEmpty() ? Optional.empty() : Optional.of(list.getFirst());
     }
 
-    public Optional<EditionIssue> findById(Long id) {
-        return issueRepository.findById(id);
-    }
-
-    public Optional<EditionIssue> updateSchedule(Long id, EditionIssueScheduleFacade schedule) {
-        return issueRepository.findById(id).map(issue -> {
-            issue.setIssueDate(schedule.issueDate());
-            if (schedule.statusLabel() != null && !schedule.statusLabel().isBlank()) {
-                issue.setStatus(EditionIssueStatus.valueOf(schedule.statusLabel()));
-            }
-            return issue;
-        });
-    }
-
-    public Optional<EditionIssue> updateArticles(Long id, EditionIssueArticlesFacade articles) {
-        validateArticles(articles);
-        return issueRepository.findById(id).map(issue -> {
-            issue.setArticleIds(issueFactory.mergeArticleIds(articles));
-            return issue;
-        });
-    }
-
-    public Optional<EditionIssue> patch(Long id, com.example.facade.EditionIssuePatchRequest request) {
-        Optional<EditionIssue> issue = issueRepository.findById(id);
-        if (issue.isEmpty()) {
-            return Optional.empty();
+    @Transactional
+    public EditionIssue update(Long id, LocalDate issueDate, List<Article> articles) {
+        EditionIssue existing = em.find(EditionIssue.class, id);
+        if (existing == null) {
+            return null;
         }
-        if (request.schedule() != null) {
-            issue = updateSchedule(id, request.schedule());
+        if (issueDate != null) {
+            existing.setIssueDate(issueDate);
         }
-        if (request.articles() != null) {
-            issue = updateArticles(id, request.articles());
+        if (articles != null) {
+            existing.setArticles(new ArrayList<>(articles));
+        }
+        return existing;
+    }
+
+    @Transactional
+    public boolean delete(Long id) {
+        EditionIssue existing = em.find(EditionIssue.class, id);
+        if (existing == null) {
+            return false;
+        }
+        em.remove(existing);
+        return true;
+    }
+
+    @Transactional
+    public EditionIssue assignArticle(Long issueId, Long articleId) {
+        EditionIssue issue = em.find(EditionIssue.class, issueId);
+        if (issue == null) {
+            return null;
+        }
+        if (issue.getStatus() == EditionIssue.Status.PUBLISHED) {
+            throw new IllegalStateException("cannot modify a published issue");
+        }
+        Article article = em.find(Article.class, articleId);
+        if (article == null) {
+            return null;
+        }
+        if (article.getStatus() != Article.Status.APPROVED && article.getStatus() != Article.Status.PUBLISHED) {
+            throw new IllegalStateException("only approved or published articles can be added to an issue");
+        }
+        boolean exists = issue.getArticles().stream().anyMatch(a -> a.getId().equals(articleId));
+        if (exists) {
+            throw new IllegalStateException("article already assigned to this issue");
+        }
+        issue.getArticles().add(article);
+        if (issue.getStatus() == EditionIssue.Status.PLANNED) {
+            issue.setStatus(EditionIssue.Status.IN_LAYOUT);
         }
         return issue;
     }
 
-    public boolean delete(Long id) {
-        return issueRepository.deleteById(id);
-    }
-
-    private void validateArticles(EditionIssueArticlesFacade articles) {
-        for (Long articleId : issueFactory.mergeArticleIds(articles)) {
-            if (!articleRepository.existsById(articleId)) {
-                throw new IllegalArgumentException("article not found: " + articleId);
+    @Transactional
+    public EditionIssue publish(Long issueId) {
+        EditionIssue issue = em.find(EditionIssue.class, issueId);
+        if (issue == null) {
+            return null;
+        }
+        if (issue.getStatus() == EditionIssue.Status.PUBLISHED) {
+            throw new IllegalStateException("issue is already published");
+        }
+        if (issue.getArticles().isEmpty()) {
+            throw new IllegalStateException("issue must contain at least one article");
+        }
+        for (Article article : issue.getArticles()) {
+            if (article.getStatus() != Article.Status.PUBLISHED) {
+                throw new IllegalStateException("all issue articles must be published before release");
             }
         }
+        issue.setStatus(EditionIssue.Status.PUBLISHED);
+        return issue;
     }
 }

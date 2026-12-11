@@ -1,39 +1,65 @@
 package com.example.model;
 
-public final class User {
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "users")
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, unique = true)
     private String username;
-    private String displayName;
 
-    private User() {
-    }
+    @OneToMany(mappedBy = "author")
+    @JsonIgnore
+    private List<Article> articles = new ArrayList<>();
 
-    public static User newInstance(Long id, String username, String displayName) {
-        User user = new User();
-        user.id = id;
-        user.username = username;
-        user.displayName = displayName;
-        return user;
-    }
+    @OneToMany(mappedBy = "reviewer")
+    @JsonIgnore
+    private List<EditorialReview> reviews = new ArrayList<>();
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getUsername() {
         return username;
     }
 
-    public String getDisplayName() {
-        return displayName;
-    }
-
     public void setUsername(String username) {
         this.username = username;
     }
 
-    public void setDisplayName(String displayName) {
-        this.displayName = displayName;
+    public List<Article> getArticles() {
+        return articles;
+    }
+
+    public void setArticles(List<Article> articles) {
+        this.articles = articles;
+    }
+
+    public List<EditorialReview> getReviews() {
+        return reviews;
+    }
+
+    public void setReviews(List<EditorialReview> reviews) {
+        this.reviews = reviews;
     }
 }

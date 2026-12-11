@@ -2,7 +2,7 @@
   "info": {
     "name": "RBPOLAB API",
     "_postman_id": "8c4cb38e-41f2-4c74-aa66-e03b4b17e5cf",
-    "description": "CRUD requests for Recipe Book entities.",
+    "description": "CRUD requests for news editorial entities (variant 27).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -13,296 +13,183 @@
           "name": "Create User",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"chef1\"\n}"
-            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"editor1\"\n}" },
             "url": "{{baseUrl}}/api/users"
           }
         },
         {
           "name": "Get Users",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/users"
-          }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/users" }
         },
         {
           "name": "Get User By Id",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/users/1"
-          }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/users/1" }
         },
         {
           "name": "Update User",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"chef1_updated\"\n}"
-            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"editor1_updated\"\n}" },
             "url": "{{baseUrl}}/api/users/1"
           }
         },
         {
           "name": "Delete User",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/users/1"
-          }
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/1" }
         }
       ]
     },
     {
-      "name": "Ingredients",
+      "name": "Editorial Sections",
       "item": [
         {
-          "name": "Create Ingredient",
+          "name": "Create Section",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Tomato\"\n}"
-            },
-            "url": "{{baseUrl}}/api/ingredients"
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Politics\",\n  \"availableForPublication\": true\n}" },
+            "url": "{{baseUrl}}/api/editorial-sections"
           }
         },
         {
-          "name": "Get Ingredients",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/ingredients"
-          }
+          "name": "Get Sections",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/editorial-sections" }
         },
         {
-          "name": "Get Ingredient By Id",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/ingredients/1"
-          }
+          "name": "Get Section By Id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/editorial-sections/1" }
         },
         {
-          "name": "Update Ingredient",
+          "name": "Update Section",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Tomato Updated\"\n}"
-            },
-            "url": "{{baseUrl}}/api/ingredients/1"
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Politics\",\n  \"availableForPublication\": true\n}" },
+            "url": "{{baseUrl}}/api/editorial-sections/1"
           }
         },
         {
-          "name": "Delete Ingredient",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/ingredients/1"
-          }
+          "name": "Delete Section",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/editorial-sections/1" }
         }
       ]
     },
     {
-      "name": "Recipes",
+      "name": "Articles",
       "item": [
         {
-          "name": "Create Recipe",
+          "name": "Create Article",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Salad\",\n  \"description\": \"Simple salad\",\n  \"authorId\": 1,\n  \"ingredientIds\": [1]\n}"
+              "raw": "{\n  \"title\": \"Morning news\",\n  \"text\": \"Article body\",\n  \"authorId\": 1,\n  \"sectionId\": 1\n}"
             },
-            "url": "{{baseUrl}}/api/recipes"
+            "url": "{{baseUrl}}/api/articles"
           }
         },
         {
-          "name": "Get Recipes",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/recipes"
-          }
+          "name": "Get Articles",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/articles" }
         },
         {
-          "name": "Get Recipe By Id",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/recipes/1"
-          }
+          "name": "Get Article By Id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/articles/1" }
         },
         {
-          "name": "Update Recipe",
+          "name": "Update Article",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Salad Updated\",\n  \"description\": \"Simple salad (updated)\",\n  \"authorId\": 1,\n  \"ingredientIds\": [1]\n}"
+              "raw": "{\n  \"title\": \"Morning news (updated)\",\n  \"text\": \"Updated body\",\n  \"authorId\": 1,\n  \"sectionId\": 1\n}"
             },
-            "url": "{{baseUrl}}/api/recipes/1"
+            "url": "{{baseUrl}}/api/articles/1"
           }
         },
         {
-          "name": "Delete Recipe",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/recipes/1"
-          }
+          "name": "Delete Article",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/articles/1" }
         }
       ]
     },
     {
-      "name": "Ratings",
+      "name": "Editorial Reviews",
       "item": [
         {
-          "name": "Create Rating",
+          "name": "Create Review",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"value\": 5,\n  \"recipeId\": 1,\n  \"userId\": 1\n}"
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"remarks\": \"OK\",\n  \"articleId\": 1,\n  \"reviewerId\": 1\n}"
             },
-            "url": "{{baseUrl}}/api/ratings"
+            "url": "{{baseUrl}}/api/editorial-reviews"
           }
         },
         {
-          "name": "Get Ratings",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/ratings"
-          }
+          "name": "Get Reviews",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/editorial-reviews" }
         },
         {
-          "name": "Get Rating By Id",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/ratings/1"
-          }
+          "name": "Get Review By Id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/editorial-reviews/1" }
         },
         {
-          "name": "Update Rating",
+          "name": "Update Review",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"value\": 4,\n  \"recipeId\": 1,\n  \"userId\": 1\n}"
+              "raw": "{\n  \"decision\": \"NEEDS_REVISION\",\n  \"remarks\": \"Fix intro\",\n  \"articleId\": 1,\n  \"reviewerId\": 1\n}"
             },
-            "url": "{{baseUrl}}/api/ratings/1"
+            "url": "{{baseUrl}}/api/editorial-reviews/1"
           }
         },
         {
-          "name": "Delete Rating",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/ratings/1"
-          }
+          "name": "Delete Review",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/editorial-reviews/1" }
         }
       ]
     },
     {
-      "name": "Comments",
+      "name": "Edition Issues",
       "item": [
         {
-          "name": "Create Comment",
+          "name": "Create Issue",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"text\": \"Very tasty\",\n  \"recipeId\": 1,\n  \"userId\": 1\n}"
-            },
-            "url": "{{baseUrl}}/api/comments"
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"issueDate\": \"2026-03-01\",\n  \"articleIds\": []\n}" },
+            "url": "{{baseUrl}}/api/edition-issues"
           }
         },
         {
-          "name": "Get Comments",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/comments"
-          }
+          "name": "Get Issues",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/edition-issues" }
         },
         {
-          "name": "Get Comment By Id",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/comments/1"
-          }
+          "name": "Get Issue By Id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/edition-issues/1" }
         },
         {
-          "name": "Update Comment",
+          "name": "Update Issue",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"text\": \"Very tasty (updated)\",\n  \"recipeId\": 1,\n  \"userId\": 1\n}"
-            },
-            "url": "{{baseUrl}}/api/comments/1"
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"issueDate\": \"2026-03-02\",\n  \"articleIds\": [1]\n}" },
+            "url": "{{baseUrl}}/api/edition-issues/1"
           }
         },
         {
-          "name": "Delete Comment",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/comments/1"
-          }
+          "name": "Delete Issue",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/edition-issues/1" }
         }
       ]
     },
@@ -310,77 +197,46 @@
       "name": "Business operations",
       "item": [
         {
-          "name": "Publish Recipe (ingredient names)",
+          "name": "Submit Article For Review",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/articles/1/submit-for-review" }
+        },
+        {
+          "name": "Publish Article",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/articles/1/publish" }
+        },
+        {
+          "name": "Apply Review Decision",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/editorial-reviews/1/apply-decision" }
+        },
+        {
+          "name": "Assign Article To Issue",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Pasta\",\n  \"description\": \"Quick pasta\",\n  \"authorId\": 1,\n  \"ingredientNames\": [\"Tomato\", \"Salt\"]\n}"
-            },
-            "url": "{{baseUrl}}/api/recipes/publish"
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"articleId\": 1\n}" },
+            "url": "{{baseUrl}}/api/edition-issues/1/assign-article"
           }
         },
         {
-          "name": "Add Ingredient To Recipe (by name)",
+          "name": "Publish Issue",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/edition-issues/1/publish" }
+        },
+        {
+          "name": "Set Review (create or update)",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Cheese\"\n}"
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"remarks\": \"OK\",\n  \"articleId\": 1,\n  \"reviewerId\": 1\n}"
             },
-            "url": "{{baseUrl}}/api/recipes/1/ingredients"
-          }
-        },
-        {
-          "name": "Recipe Details (stats)",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/recipes/1/details"
-          }
-        },
-        {
-          "name": "Top Recipes",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/recipes/top?limit=5"
-          }
-        },
-        {
-          "name": "Set Rating (create or update)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"value\": 5,\n  \"recipeId\": 1,\n  \"userId\": 1\n}"
-            },
-            "url": "{{baseUrl}}/api/ratings/set"
+            "url": "{{baseUrl}}/api/editorial-reviews/set"
           }
         }
       ]
     }
   ],
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080"
-    }
+    { "key": "baseUrl", "value": "http://localhost:8080" }
   ]
 }

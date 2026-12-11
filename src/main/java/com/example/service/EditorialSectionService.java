@@ -1,67 +1,94 @@
 package com.example.service;
 
-import com.example.annotation.Cumponent;
-import com.example.facade.EditorialSectionFacade;
-import com.example.factory.EditorialSectionFactory;
-import com.example.model.Article;
 import com.example.model.EditorialSection;
-import com.example.repository.ArticleRepository;
-import com.example.repository.EditorialSectionRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
-@Cumponent
 @Service
 public class EditorialSectionService {
 
-    private final EditorialSectionRepository sectionRepository;
-    private final EditorialSectionFactory sectionFactory;
-    private final ArticleRepository articleRepository;
-    private final ArticleService articleService;
+    @PersistenceContext
+    private EntityManager em;
 
-    public EditorialSectionService(
-            EditorialSectionRepository sectionRepository,
-            EditorialSectionFactory sectionFactory,
-            ArticleRepository articleRepository,
-            ArticleService articleService
-    ) {
-        this.sectionRepository = sectionRepository;
-        this.sectionFactory = sectionFactory;
-        this.articleRepository = articleRepository;
-        this.articleService = articleService;
+    @Transactional
+    public EditorialSection create(EditorialSection section) {
+        section.setId(null);
+        em.persist(section);
+        return section;
     }
 
-    public EditorialSection create(EditorialSectionFacade facade) {
-        EditorialSection draft = sectionFactory.create(0L, facade);
-        return sectionRepository.insert(draft);
+    public List<EditorialSection> getAll() {
+        return em.createQuery("select s from EditorialSection s", EditorialSection.class).getResultList();
     }
 
-    public List<EditorialSection> findAll() {
-        return sectionRepository.findAll();
+    public Optional<EditorialSection> getById(Long id) {
+        return Optional.ofNullable(em.find(EditorialSection.class, id));
     }
 
-    public Optional<EditorialSection> findById(Long id) {
-        return sectionRepository.findById(id);
+    public boolean existsByName(String name) {
+        Long count = em.createQuery("select count(s) from EditorialSection s where s.name = :name", Long.class)
+                .setParameter("name", name)
+                .getSingleResult();
+        return count != null && count > 0;
     }
 
-    public Optional<EditorialSection> update(Long id, EditorialSectionFacade facade) {
-        return sectionRepository.findById(id).map(section -> {
-            section.setName(facade.name());
-            section.setAvailableForPublication(facade.availableForPublication());
-            return section;
-        });
+    @Transactional
+    public EditorialSection getOrCreateByName(String rawName) {
+        String name = normalizeName(rawName);
+        if (name.isBlank()) {
+            throw new IllegalArgumentException("section name is blank");
+        }
+        List<EditorialSection> found = em.createQuery(
+                        "select s from EditorialSection s where s.name = :name",
+                        EditorialSection.class
+                )
+                .setParameter("name", name)
+                .setMaxResults(1)
+                .getResultList();
+        if (!found.isEmpty()) {
+            return found.getFirst();
+        }
+
+        EditorialSection section = new EditorialSection();
+        section.setName(name);
+        em.persist(section);
+        return section;
     }
 
+    @Transactional
+    public EditorialSection update(Long id, String name, Boolean availableForPublication) {
+        EditorialSection existing = em.find(EditorialSection.class, id);
+        if (existing == null) {
+            return null;
+        }
+        if (name != null) {
+            existing.setName(name);
+        }
+        if (availableForPublication != null) {
+            existing.setAvailableForPublication(availableForPublication);
+        }
+        return existing;
+    }
+
+    @Transactional
     public boolean delete(Long id) {
-        if (!sectionRepository.existsById(id)) {
+        EditorialSection existing = em.find(EditorialSection.class, id);
+        if (existing == null) {
             return false;
         }
-        List<Article> articles = articleRepository.findBySectionId(id);
-        for (Article article : articles) {
-            articleService.delete(article.getId());
+        em.remove(existing);
+        return true;
+    }
+
+    private String normalizeName(String raw) {
+        if (raw == null) {
+            return "";
         }
-        return sectionRepository.deleteById(id);
+        return raw.trim().replaceAll("\\s+", " ");
     }
 }
